@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シッターネット</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:#f5f5f5;display:flex;height:100vh;overflow:hidden;color:#242424;font-size:14px;}
+
+/* SIDEBAR */
+.sb{width:220px;background:#fff;border-right:1px solid #e8e8e8;display:flex;flex-direction:column;flex-shrink:0;}
+.sb-logo{padding:14px 16px 12px;border-bottom:1px solid #e8e8e8;font-size:14px;font-weight:700;color:#242424;display:flex;align-items:center;gap:8px;}
+.sb-dot{width:8px;height:8px;border-radius:50%;background:#107C41;}
+.sb-sec{padding:18px 16px 5px;font-size:10px;color:#888;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.sb-ch{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:4px;margin:1px 6px;cursor:pointer;color:#444;font-size:13px;transition:background .1s;}
+.sb-ch:hover{background:#f0f0f0;}
+.sb-ch.on{background:#e8f3ed;color:#107C41;font-weight:500;}
+.sb-hash{color:#ccc;font-size:13px;}
+.sb-ch.on .sb-hash{color:#107C41;}
+.sb-badge{min-width:16px;height:16px;border-radius:8px;background:#d13438;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto;padding:0 4px;}
+.sb-hr{border:none;border-top:1px solid #e8e8e8;margin:6px 0;}
+.sb-me{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:auto;border-top:1px solid #e8e8e8;background:#fafafa;}
+.sb-me-av{width:28px;height:28px;border-radius:50%;background:#107C41;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.sb-me-name{font-size:12px;font-weight:500;color:#242424;}
+.sb-me-st{font-size:10px;color:#107C41;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.ch-hd{padding:12px 20px;border-bottom:1px solid #e8e8e8;background:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ch-hd-l{display:flex;align-items:center;gap:8px;}
+.ch-hd-hash{color:#bbb;font-size:16px;}
+.ch-hd-name{font-size:15px;font-weight:700;}
+.ch-hd-desc{font-size:12px;color:#999;margin-left:8px;padding-left:8px;border-left:1px solid #e8e8e8;}
+.online-pill{font-size:12px;color:#107C41;display:flex;align-items:center;gap:4px;font-weight:500;}
+.online-dot{width:6px;height:6px;border-radius:50%;background:#107C41;}
+
+/* FEED */
+.feed{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;background:#f5f5f5;}
+.feed::-webkit-scrollbar{width:5px;}
+.feed::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px;}
+
+/* ADMIN BANNER */
+.admin-banner{background:#f0f7f3;border-left:3px solid #107C41;border-radius:0 6px 6px 0;padding:10px 14px;font-size:12px;color:#2d6a4f;line-height:1.7;}
+.admin-banner b{font-weight:700;color:#1a4731;}
+
+/* POST CARD */
+.post-card{background:#fff;border:1px solid #e8e8e8;border-radius:4px;}
+.post-card.solved{opacity:.68;}
+.pc-hd{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 0;}
+.pc-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pc-name{font-size:13px;font-weight:700;color:#242424;}
+.pc-name.owner{color:#b5700a;}
+.pc-time{font-size:12px;color:#999;margin-left:6px;font-weight:400;}
+.pc-solved-badge{display:inline-flex;align-items:center;gap:3px;background:#e8f5ee;color:#107C41;border:1px solid #a8d5ba;font-size:11px;padding:1px 8px;border-radius:10px;font-weight:700;margin-left:8px;}
+.pc-title{font-size:15px;font-weight:700;color:#242424;padding:8px 16px 4px 62px;line-height:1.35;}
+.pc-body{font-size:13px;color:#424242;padding:0 16px 12px 62px;line-height:1.65;}
+.mention{color:#0078d4;cursor:pointer;}
+.mention:hover{text-decoration:underline;}
+
+/* ATTACH */
+.attach{margin:0 16px 12px 62px;border:1px solid #e0e0e0;border-radius:4px;overflow:hidden;max-width:480px;}
+.attach-stripe{height:3px;}
+.attach-stripe.urgent{background:#d13438;}
+.attach-stripe.spot{background:#0078d4;}
+.attach-stripe.regular{background:#107C41;}
+.attach-stripe.closed{background:#bbb;}
+.attach-body{padding:10px 14px;}
+.attach-title{font-size:13px;font-weight:700;color:#242424;margin-bottom:6px;}
+.attach-rows{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
+.attach-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#555;}
+.attach-row .icon{width:14px;height:14px;flex-shrink:0;color:#888;}
+.attach-row .icon.red{color:#d13438;}
+.attach-row .icon.grn{color:#107C41;}
+.attach-detail-link{font-size:12px;color:#0078d4;cursor:pointer;margin-bottom:10px;display:inline-block;}
+.attach-detail-link:hover{text-decoration:underline;}
+.react-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;}
+.react{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;border:1px solid #e0e0e0;background:#fafafa;font-size:12px;color:#444;cursor:pointer;transition:all .1s;user-select:none;font-weight:500;}
+.react:hover{border-color:#0078d4;color:#0078d4;background:#f0f6ff;}
+.react.on{border-color:#0078d4;background:#e8f3ff;color:#0078d4;}
+.react.grn:hover,.react.grn.on{border-color:#107C41;color:#107C41;background:#f0f7f3;}
+.app-label{font-size:11px;color:#999;margin-bottom:5px;}
+.app-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.app-chip{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;border:1px solid #e0e0e0;background:#fafafa;font-size:12px;color:#333;cursor:pointer;transition:all .1s;font-weight:500;}
+.app-chip:hover{border-color:#0078d4;color:#0078d4;background:#f0f6ff;}
+
+/* REPLY */
+.reply-toggle{display:flex;align-items:center;gap:8px;padding:8px 16px 10px 62px;cursor:pointer;border-top:1px solid #f5f5f5;}
+.reply-toggle:hover .rt-label{text-decoration:underline;}
+.rt-avs{display:flex;}
+.rt-av{width:20px;height:20px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;background:#f0f0f0;border:2px solid #fff;flex-shrink:0;}
+.rt-av+.rt-av{margin-left:-5px;}
+.rt-label{font-size:12px;color:#0078d4;font-weight:500;}
+.rt-last{font-size:11px;color:#aaa;margin-left:auto;}
+.reply-thread{display:none;background:#fafafa;border-top:1px solid #f0f0f0;padding:10px 16px 12px 62px;}
+.reply-thread.open{display:block;}
+.rp-msg{display:flex;gap:9px;padding:4px 0;}
+.rp-av{width:28px;height:28px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;background:#f0f0f0;flex-shrink:0;}
+.rp-meta{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;}
+.rp-name{font-size:12px;font-weight:700;color:#242424;}
+.rp-time{font-size:10px;color:#aaa;}
+.rp-txt{font-size:12px;color:#333;line-height:1.6;}
+.rp-solved{display:inline-flex;align-items:center;gap:3px;background:#e8f5ee;color:#107C41;border:1px solid #a8d5ba;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700;margin-left:5px;}
+.reply-input-row{display:flex;gap:8px;align-items:center;margin-top:10px;}
+.ri-in{flex:1;border:1px solid #e0e0e0;border-radius:20px;padding:7px 14px;font-size:12px;color:#242424;background:#fff;outline:none;font-family:inherit;}
+.ri-in:focus{border-color:#0078d4;}
+.ri-in::placeholder{color:#aaa;}
+.ri-btn{background:#107C41;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+.ri-btn:hover{background:#0e6b37;}
+
+/* KARTE MODAL */
+.karte-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;z-index:200;padding:20px 12px;overflow-y:auto;}
+.karte-bg.hidden{display:none;}
+.karte-modal{background:#fff;border-radius:10px;width:100%;max-width:560px;box-shadow:0 8px 32px rgba(0,0,0,0.18);margin:auto;}
+.km-hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #f0f0f0;}
+.km-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f0f7f3;flex-shrink:0;}
+.km-name{font-size:18px;font-weight:700;color:#242424;line-height:1.2;}
+.km-owner{font-size:12px;color:#999;margin-top:2px;}
+.km-x{margin-left:auto;background:none;border:none;cursor:pointer;font-size:22px;color:#aaa;line-height:1;padding:4px;flex-shrink:0;}
+.km-x:hover{color:#242424;}
+.km-body{padding:16px 18px;}
+.km-alert{background:#fff8e8;border:1px solid #f5d46a;border-radius:6px;padding:10px 13px;font-size:13px;color:#92610b;display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;}
+.km-sec{margin-bottom:16px;}
+.km-sec-title{font-size:10px;font-weight:700;color:#999;letter-spacing:.1em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid #f0f0f0;margin-bottom:10px;}
+.km-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.km-field{background:#f5f5f5;border-radius:6px;padding:9px 11px;}
+.km-field-lbl{font-size:10px;color:#999;font-weight:700;margin-bottom:3px;}
+.km-field-val{font-size:13px;font-weight:500;color:#242424;}
+.km-note{background:#f5f5f5;border-radius:6px;padding:10px 12px;font-size:13px;color:#444;line-height:1.7;}
+.km-hist{display:flex;flex-direction:column;gap:6px;}
+.km-hist-item{display:flex;gap:10px;font-size:12px;padding:8px 10px;background:#f5f5f5;border-radius:6px;}
+.km-hist-date{color:#999;min-width:52px;font-weight:700;flex-shrink:0;}
+.km-hist-body{color:#333;flex:1;}
+.km-care{display:flex;flex-direction:column;gap:5px;}
+.km-care-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f5f5f5;border-radius:6px;font-size:13px;}
+.km-check{width:18px;height:18px;border-radius:4px;border:1.5px solid #ddd;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;}
+.km-check.on{background:#107C41;border-color:#107C41;color:#fff;}
+
+/* NEW POST BAR */
+.npbar{padding:10px 16px 12px;background:#fff;border-top:1px solid #e8e8e8;flex-shrink:0;}
+.qrow{display:flex;gap:6px;}
+.qbtn{padding:7px 14px;border-radius:4px;border:1px solid #e0e0e0;background:#fff;font-size:12px;color:#444;cursor:pointer;font-family:inherit;font-weight:500;transition:all .1s;display:flex;align-items:center;gap:5px;}
+.qbtn:hover{background:#f5f5f5;}
+.qbtn.urgent{border-color:#f0c0c0;color:#d13438;}
+.qbtn.urgent:hover{background:#fff5f5;}
+.qbtn.spot{border-color:#b8d4f0;color:#0078d4;}
+.qbtn.spot:hover{background:#f5f8ff;}
+
+/* POST MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100;}
+.modal-bg.hidden{display:none;}
+.modal{background:#fff;border-radius:8px;width:460px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.15);}
+.mhd{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;}
+.mhd-title{font-size:15px;font-weight:700;}
+.mhd-x{color:#aaa;cursor:pointer;font-size:18px;line-height:1;}
+.mhd-x:hover{color:#242424;}
+.mbody{padding:14px 18px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:5px;letter-spacing:.03em;}
+.field input,.field textarea{width:100%;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:4px;padding:9px 11px;font-size:13px;color:#242424;font-family:inherit;outline:none;}
+.field input:focus,.field textarea:focus{border-color:#0078d4;background:#fff;}
+.field textarea{resize:vertical;min-height:64px;}
+.frow{display:flex;gap:10px;}
+.frow .field{flex:1;}
+.mft{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #f0f0f0;}
+.btn-cancel{background:transparent;color:#555;border:1px solid #e0e0e0;padding:8px 16px;border-radius:4px;font-size:13px;cursor:pointer;font-family:inherit;}
+.btn-cancel:hover{background:#f5f5f5;}
+.btn-post{color:#fff;border:none;padding:8px 20px;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-post.urgent{background:#d13438;}
+.btn-post.spot{background:#0078d4;}
+
+/* RIGHT PANEL — PC: サイドパネル / Mobile: 全画面オーバーレイ（JSで切り替え） */
+.rp{width:300px;border-left:1px solid #e8e8e8;background:#fff;display:flex;flex-direction:column;height:100vh;flex-shrink:0;}
+.rp.hidden{display:none;}
+/* モバイル全画面用クラス（JSからtoggle） */
+.rp.mobile-overlay{position:fixed;inset:0;width:100%;height:100%;z-index:150;border-left:none;}
+.rp-hd{padding:12px 14px;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.rp-hd-title{font-size:13px;font-weight:700;}
+.rp-x{width:24px;height:24px;border-radius:4px;border:1px solid #e8e8e8;background:#f5f5f5;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#888;}
+.rp-x:hover{background:#eee;}
+.rp-body{flex:1;overflow-y:auto;padding:14px;}
+.rp-body::-webkit-scrollbar{width:3px;}
+.rp-body::-webkit-scrollbar-thumb{background:#e8e8e8;border-radius:2px;}
+.ph{background:#f8faf9;border:1px solid #d4ead9;border-radius:8px;padding:16px;text-align:center;margin-bottom:14px;}
+.ph-av{width:58px;height:58px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#edf5ef;}
+.ph-name{font-size:15px;font-weight:700;margin-bottom:2px;}
+.ph-handle{font-size:11px;color:#aaa;margin-bottom:5px;}
+.ph-online{font-size:11px;color:#107C41;font-weight:500;}
+.ph-stars{font-size:12px;margin-top:5px;}
+.psec{font-size:10px;color:#aaa;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin:12px 0 6px;}
+.ptags{display:flex;gap:4px;flex-wrap:wrap;}
+.ptag{background:#f5f5f5;border:1px solid #e8e8e8;color:#444;font-size:11px;padding:3px 8px;border-radius:4px;}
+.ptag.area{background:#f0f7f3;border-color:#c8e6d4;color:#1a4731;}
+.srow{display:flex;gap:7px;margin-bottom:4px;}
+.sbox{flex:1;background:#f5f5f5;border:1px solid #e8e8e8;border-radius:6px;padding:9px 6px;text-align:center;}
+.sv{font-size:17px;font-weight:700;}
+.sl{font-size:10px;color:#999;margin-top:1px;}
+.rv{padding:8px 0;border-bottom:1px solid #f5f5f5;}
+.rv:last-child{border:none;}
+.rv-stars{color:#f0a500;font-size:12px;margin-bottom:2px;}
+.rv-txt{font-size:11px;color:#555;line-height:1.55;}
+.rv-from{font-size:10px;color:#aaa;margin-top:2px;}
+.vrow{display:flex;gap:5px;flex-wrap:wrap;}
+.vbadge{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;background:#f0f7f3;border:1px solid #c8e6d4;color:#1a4731;}
+.vbadge svg{width:10px;height:10px;}
+.rp-btns{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-top:1px solid #e8e8e8;flex-shrink:0;}
+.btn-dm{background:#0078d4;color:#fff;border:none;border-radius:4px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-dm:hover{background:#006cbe;}
+.btn-line{display:flex;align-items:center;justify-content:center;gap:6px;background:#06c755;color:#fff;border:none;border-radius:4px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-line:hover{background:#05b04c;}
+.btn-back{background:#f5f5f5;color:#555;border:1px solid #e8e8e8;border-radius:4px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-back:hover{background:#eee;}
+.dmfeed{flex:1;overflow-y:auto;padding:12px 14px 6px;}
+.bwrap{display:flex;gap:7px;margin-bottom:9px;}
+.bwrap.mine{flex-direction:row-reverse;}
+.bav{width:26px;height:26px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;background:#f0f0f0;flex-shrink:0;margin-top:2px;}
+.bubble{max-width:200px;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.6;color:#333;background:#f5f5f5;}
+.bwrap.mine .bubble{background:#107C41;color:#fff;border-radius:10px 10px 2px 10px;}
+.bwrap:not(.mine) .bubble{border-radius:2px 10px 10px 10px;}
+.bt{font-size:10px;color:#aaa;margin-top:2px;}
+.bwrap.mine .bt{text-align:right;}
+.dmia{padding:8px 12px 10px;border-top:1px solid #e8e8e8;flex-shrink:0;}
+.dmir{display:flex;gap:6px;align-items:center;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:20px;padding:7px 12px;}
+.dmin{flex:1;border:none;background:transparent;font-size:12px;color:#242424;outline:none;font-family:inherit;}
+.dmin::placeholder{color:#aaa;}
+.dmsb{background:#107C41;color:#fff;border:none;border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* CHAT */
+.chat-msg{display:flex;gap:10px;padding:3px 0;}
+.chat-av{width:36px;height:36px;border-radius:50%;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chat-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.chat-time{font-size:11px;color:#aaa;margin-left:6px;font-weight:400;}
+.chat-txt{font-size:13px;color:#333;line-height:1.6;}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.new{animation:fadeup .25s ease;}
+
+/* MOBILE ≤640px */
+@media(max-width:640px){
+  body{flex-direction:column;height:auto;min-height:100vh;overflow:auto;}
+  .sb{width:100%;height:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid #e8e8e8;flex-shrink:0;}
+  .sb-logo{padding:10px 14px;border-bottom:none;border-right:1px solid #e8e8e8;white-space:nowrap;flex-shrink:0;}
+  .sb-sec{display:none;}
+  .sb-hr{display:none;}
+  .sb-me{display:none;}
+  .sb-ch{white-space:nowrap;flex-shrink:0;padding:10px 12px;border-radius:0;margin:0;}
+  .sb-ch.on{border-bottom:2px solid #107C41;background:transparent;color:#107C41;}
+  .main{min-width:0;flex:1;}
+  .feed{padding:10px;gap:8px;overflow:visible;flex:none;}
+  .ch-hd-desc{display:none;}
+  .pc-title{padding:6px 12px 4px 50px;font-size:14px;}
+  .pc-body{padding:0 12px 10px 50px;font-size:13px;}
+  .attach{margin:0 12px 10px 50px;}
+  .reply-toggle{padding:8px 12px 8px 50px;}
+  .reply-thread{padding:10px 12px 12px 50px;}
+  .pc-hd{padding:12px 12px 0;}
+  .pc-av{width:32px;height:32px;font-size:17px;}
+  .npbar{padding:8px 10px;}
+  .qrow{flex-wrap:wrap;}
+  .qbtn{font-size:12px;padding:7px 10px;}
+  /* rpはhidden/mobile-overlayをJSで制御するためここでは触らない */
+  .modal{width:94vw;}
+  .karte-bg{padding:10px;}
+  .karte-modal{width:94vw;}
+  .km-grid{grid-template-columns:1fr;}
+  .ch-hd{padding:10px 12px;}
+  .online-pill{font-size:11px;}
+  .rt-last{display:none;}
+  .admin-banner{font-size:12px;}
+  .app-chips{flex-wrap:wrap;}
+  .app-chip{font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-logo"><div class="sb-dot"></div>シッターネット</div>
+  <div class="sb-sec">依頼板</div>
+  <div class="sb-ch" onclick="go('渋谷',this)"><span class="sb-hash">#</span>渋谷エリア</div>
+  <div class="sb-ch on" onclick="go('世田谷',this)"><span class="sb-hash">#</span>世田谷エリア</div>
+  <div class="sb-ch" onclick="go('目黒',this)"><span class="sb-hash">#</span>目黒エリア</div>
+  <div class="sb-ch" onclick="go('緊急',this)"><span class="sb-hash">#</span>緊急ヘルプ<span class="sb-badge">3</span></div>
+  <hr class="sb-hr">
+  <div class="sb-sec">コミュニティ</div>
+  <div class="sb-ch" onclick="go('雑談',this)"><span class="sb-hash">#</span>雑談・情報共有</div>
+  <div class="sb-ch" onclick="go('相談',this)"><span class="sb-hash">#</span>ペット相談室</div>
+  <div class="sb-me">
+    <div class="sb-me-av">🐾</div>
+    <div><div class="sb-me-name">山本 花子</div><div class="sb-me-st">● オンライン</div></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="ch-hd">
+    <div class="ch-hd-l">
+      <span class="ch-hd-hash">#</span>
+      <span class="ch-hd-name" id="ch-name">世田谷エリア</span>
+      <span class="ch-hd-desc" id="ch-desc">世田谷区の依頼・受発注</span>
+    </div>
+    <div class="online-pill"><div class="online-dot"></div><span id="online-ct">14人オンライン</span></div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="npbar">
+    <div class="qrow" id="qrow">
+      <button class="qbtn urgent" onclick="openModal('urgent')">🚨 緊急依頼を出す</button>
+      <button class="qbtn spot" onclick="openModal('spot')">📅 スポット依頼を出す</button>
+    </div>
+  </div>
+</div>
+
+<!-- KARTE MODAL -->
+<div class="karte-bg hidden" id="karte-modal-bg" onclick="if(event.target===this)closeDetail()">
+  <div class="karte-modal" id="karte-modal-inner"></div>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <div class="mhd"><span class="mhd-title" id="mtitle">緊急依頼を出す</span><span class="mhd-x" onclick="closeModal()">✕</span></div>
+    <div class="mbody">
+      <div class="field"><label>タイトル</label><input id="f-title" placeholder="例：明日13〜15時 トイプードルの投薬対応できる方いますか？"></div>
+      <div class="frow">
+        <div class="field"><label>日時</label><input id="f-date" placeholder="明日 13:00〜15:00"></div>
+        <div class="field"><label>報酬</label><input id="f-price" placeholder="3,000円"></div>
+      </div>
+      <div class="field"><label>場所</label><input id="f-place" placeholder="世田谷区 三軒茶屋（徒歩5分）"></div>
+      <div class="frow">
+        <div class="field"><label>ペット</label><input id="f-pet" placeholder="トイプードル・3歳"></div>
+        <div class="field"><label>内容</label><input id="f-task" placeholder="お散歩＋ごはん"></div>
+      </div>
+      <div class="field"><label>メッセージ</label><textarea id="f-msg" placeholder="急な依頼で申し訳ありません。よろしくお願いします🙏"></textarea></div>
+    </div>
+    <div class="mft">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-post urgent" id="msubmit" onclick="submitPost()">投稿する</button>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL（初期状態は hidden、モバイル全画面はJSでmobile-overlayクラスを付与） -->
+<div class="rp hidden" id="rp">
+  <div class="rp-hd"><span class="rp-hd-title" id="rp-title">プロフィール</span><div class="rp-x" onclick="closeRP()">✕</div></div>
+  <div id="pview" class="rp-body"></div>
+  <div id="dmview" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+    <div class="dmfeed" id="dmfeed"></div>
+    <div class="dmia"><div class="dmir">
+      <input class="dmin" id="dmin" placeholder="メッセージを送る…" onkeydown="if(event.key==='Enter')sendDM()">
+      <button class="dmsb" onclick="sendDM()">送信</button>
+    </div></div>
+  </div>
+  <div class="rp-btns" id="rp-btns"></div>
+</div>
+
+<script>
+const feedEl=document.getElementById('feed');
+const rpEl=document.getElementById('rp');
+
+// モバイル判定（640px以下）
+function isMobile(){return window.innerWidth<=640;}
+
+const U={
+  yamamoto_hanako:{e:'🐾',n:'山本 花子',h:'yamamoto_hanako',r:'owner'},
+  suzuki_ichiro:  {e:'🐕',n:'鈴木 一郎',h:'suzuki_ichiro', r:'owner'},
+  watanabe_keiko: {e:'🌿',n:'渡辺 恵子',h:'watanabe_keiko',r:'owner'},
+  kato_noboru:    {e:'🐈',n:'加藤 昇',  h:'kato_noboru',   r:'owner'},
+  hayashi_maki:   {e:'🦜',n:'林 真希',  h:'hayashi_maki',  r:'owner'},
+  ito_misaki:     {e:'🐩',n:'伊藤 美咲',h:'ito_misaki',    r:'sitter'},
+  kobayashi_ryo:  {e:'🐱',n:'小林 亮',  h:'kobayashi_ryo', r:'sitter'},
+  nakamura_yuki:  {e:'🦮',n:'中村 雪',  h:'nakamura_yuki', r:'sitter'},
+  tanaka_sho:     {e:'🐶',n:'田中 翔',  h:'tanaka_sho',    r:'sitter'},
+  saito_ami:      {e:'🌸',n:'斉藤 亜美',h:'saito_ami',     r:'sitter'},
+};
+const S={
+  ito_misaki:   {done:128,rep:92,rat:4.9,cnt:52,area:'渋谷区・世田谷区・目黒区',skills:['犬','猫','お散歩','ごはん','投薬','宿泊'],ver:['本人確認済み','身分証提出済み','動物取扱業登録済み'],rvs:[{s:5,t:'急な依頼でしたが丁寧に対応！',f:'A.T.（2025/5）'},{s:5,t:'写真付き報告で安心でした。',f:'B.K.（2025/4）'}]},
+  kobayashi_ryo:{done:74,rep:80,rat:4.7,cnt:29,area:'世田谷区・目黒区',skills:['犬','猫','投薬','ごはん','宿泊'],ver:['本人確認済み'],rvs:[{s:5,t:'猫が懐いていました！',f:'F.N.（2025/5）'}]},
+  nakamura_yuki:{done:45,rep:78,rat:4.6,cnt:20,area:'渋谷区・新宿区',skills:['犬','お散歩','ごはん'],ver:['本人確認済み','身分証提出済み'],rvs:[{s:4,t:'元気よく対応してくれました。',f:'G.O.（2025/4）'}]},
+  tanaka_sho:   {done:96,rep:85,rat:4.8,cnt:38,area:'世田谷区・渋谷区',skills:['犬','お散歩','ごはん','見守り'],ver:['本人確認済み','身分証提出済み'],rvs:[{s:5,t:'とても丁寧でした！',f:'D.S.（2025/5）'}]},
+  saito_ami:    {done:58,rep:88,rat:4.8,cnt:31,area:'渋谷区・恵比寿・代官山',skills:['犬','猫','お散歩','投薬'],ver:['本人確認済み','身分証提出済み'],rvs:[{s:5,t:'丁寧で信頼できます！',f:'H.M.（2025/5）'}]},
+};
+
+function ic(t){const m={pin:`<svg class="icon grn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,pin_r:`<svg class="icon red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,dog:`<svg class="icon grn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4"/><path d="M16 3.13a4 4 0 010 7.75M21 21v-2a4 4 0 00-3-3.87"/></svg>`,coin:`<svg class="icon grn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M9 9h4.5a1.5 1.5 0 010 3H9m0 3h6"/></svg>`,info:`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,rep:`<svg class="icon grn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>`,cat:`<svg class="icon grn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5C9.2 5 7 7.2 7 10v1.6L5.3 13.3A1 1 0 005 14v6a1 1 0 001 1h12a1 1 0 001-1v-6a1 1 0 00-.3-.7L17 11.6V10c0-2.8-2.2-5-5-5z"/></svg>`,chk:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`};return m[t]||m.info;}
+function nw(){const d=new Date();return d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();}
+function mf(txt){return(txt||'').replace(/@([^\s@，、。！？\n]+(?:\s[^\s@，、。！？\n]+)?)/g,(m,name)=>{const f=Object.values(U).find(u=>u.n===name.trim());return f?`<span class="mention" onclick="openProf('${f.h}')">@${f.n}</span>`:m;});}
+
+const CH={
+  世田谷:{desc:'世田谷区の依頼・受発注',online:'14人',type:'board',adm:'<b>#世田谷エリア</b> へようこそ！🐾　依頼を投稿 → リアクション → 応募者名をクリックしてプロフィール確認 → DM or LINE',
+    posts:[
+      {uid:'suzuki_ichiro',title:'スポット依頼 — 5/20（火）柴犬の散歩をお願いしたいです',body:'投薬経験のある方だと助かります。普段おとなしい子です🙏',
+        petData:{emoji:'🐕',name:'ハナ',owner:'鈴木 一郎',breed:'柴犬（標準サイズ）',age:'4歳・メス',weight:'約8kg',color:'赤毛・白ブチ',neutered:'避妊済み（2021年）',chip:'登録済み',vaccine:'混合ワクチン接種済み（2025/3）',filaria:'月1回投薬中',allergy:'なし',vet:'三軒茶屋どうぶつ病院',food:'ドライフード（ロイヤルカナン）',foodAmt:'朝夕各80g・1日2回',walk:'1日2回・各30分',toy:'ロープおもちゃ・ボール',care:['散歩後は足を拭く','帰宅後は水を飲ませる','おやつは1回2粒まで'],note:'基本的におとなしい性格ですが、他の犬が近づくと吠えることがあります。リードは短めに持ってください。雷が苦手です。',history:[{date:'5/12',note:'通常散歩・問題なし。便は正常。'},{date:'4/28',note:'散歩中に他犬と接触。落ち着いて対応できた。'},{date:'4/14',note:'定期訪問。食欲良好。'}]},
+        emb:{type:'spot',title:'📅 5/20（火）14:00〜16:00',rows:[{i:'pin',u:false,tx:'世田谷区 三軒茶屋（徒歩5分）'},{i:'dog',tx:'柴犬・ハナ・4歳・メス'},{i:'coin',tx:'2,500円'},{i:'info',tx:'お散歩のみ・リードあり'}],reacts:[{l:'✋ 行けます！',n:3,c:'grn'},{l:'❓ 詳細聞きたい',n:1}],apps:['ito_misaki','kobayashi_ryo','tanaka_sho'],closed:true},
+        replies:[{uid:'ito_misaki',txt:'投薬経験あります！柴犬もよく担当してます'},{uid:'kobayashi_ryo',txt:'私も対応できます。過去に柴犬の定期やってました'},{uid:'tanaka_sho',txt:'投薬対応可能です。世田谷区ならすぐ行けます！'},{uid:'suzuki_ichiro',txt:'みなさんありがとうございます！@伊藤 美咲 さんにお願いすることにしました',solved:true}]},
+      {uid:'yamamoto_hanako',title:'【緊急】明日13〜15時 トイプードルの投薬対応できる方いますか？',body:'明日急に困ってしまいました😭 フィラリア予防薬の投薬が必要です。経験のある方いましたらぜひお願いします！',
+        petData:{emoji:'🐩',name:'モモ',owner:'山本 花子',breed:'トイプードル',age:'3歳・オス',weight:'約3.2kg',color:'アプリコット',neutered:'去勢済み（2023年）',chip:'登録済み',vaccine:'混合ワクチン接種済み（2025/1）',filaria:'月1回・食後投薬必要',allergy:'チキン系フードで軟便になることがある',vet:'下北沢ペットクリニック',food:'ウェットフード＋ドライフードミックス',foodAmt:'1日2回（7:00・18:00）各60g',walk:'1日2回・各20〜30分',toy:'ぬいぐるみ・引っ張りっこ',med:'フィラリア予防薬「ハートガード」1錠・食後すぐ',care:['食後すぐに薬を与える','薬はフードに混ぜてOK','散歩後は耳を軽く拭く','水は常に新鮮なものを'],note:'人懐っこく初対面でもすぐ慣れます。ただし食事中は触らないようにしてください。トイレは玄関マット付近でします。',history:[{date:'5/10',note:'投薬・散歩・ごはん対応。問題なし。'},{date:'4/26',note:'急遽対応。モモちゃん元気でした。薬も問題なく飲んでくれました。'},{date:'3/30',note:'定期訪問。体重測定 3.2kg。'}]},
+        emb:{type:'urgent',title:'🚨 明日 13:00〜15:00',rows:[{i:'pin',u:true,tx:'世田谷区 下北沢（駐車場あり）'},{i:'dog',tx:'トイプードル・モモ・3歳・オス'},{i:'coin',tx:'3,500円（緊急手当込）'},{i:'info',tx:'お散歩30分＋ごはん＋フィラリア薬1錠（食後）'}],reacts:[{l:'✋ 行けます！',n:1,c:'grn'},{l:'❓ 詳細聞きたい',n:2}],apps:['ito_misaki']},
+        replies:[{uid:'ito_misaki',txt:'フィラリア予防薬、投薬経験あります！トイプードルも得意です'},{uid:'kobayashi_ryo',txt:'詳しく聞かせてください。普段の食事の時間はいつ頃ですか？'},{uid:'yamamoto_hanako',txt:'ごはんは13時半ごろです。薬は食後すぐに1錠だけです'}]},
+      {uid:'watanabe_keiko',title:'猫2匹の定期サポートをお願いできる方を探しています',body:'人懐っこい猫たちです🐱 長くお付き合いできる方を希望しています。まずは詳細をお話しできれば！',
+        petData:{emoji:'🐱',name:'ソラ＆ムギ',owner:'渡辺 恵子',breed:'ソラ：アメリカンショートヘア／ムギ：雑種',age:'ソラ 5歳・オス／ムギ 3歳・メス',weight:'ソラ 5.1kg／ムギ 3.8kg',color:'ソラ：シルバータビー／ムギ：キジトラ',neutered:'どちらも手術済み',chip:'登録済み',vaccine:'3種混合ワクチン接種済み（2025/2）',filaria:'室内飼いのため不要',allergy:'なし',vet:'経堂どうぶつ病院',food:'ドライフード（ピュリナワン）',foodAmt:'朝夕各40g・2匹分ずつ',walk:'完全室内飼い・キャットタワーあり',toy:'レーザーポインター・ネコじゃらし',care:['食器は毎回洗う','トイレは1日1回掃除','水は循環式給水器に補充'],note:'2匹ともとても人懐っこいです。ソラは少し神経質で最初は隠れますが、すぐ慣れます。ムギは甘えん坊でずっとそばにいます。',history:[{date:'5/7',note:'定期訪問。2匹とも元気。トイレ掃除・ごはん対応。'},{date:'4/23',note:'ムギが少し食欲なし。翌日改善とのこと。'},{date:'4/9',note:'定期訪問。ソラが最初から懐いてくれた。'}]},
+        emb:{type:'regular',title:'📋 毎週水曜 10:00〜13:00',rows:[{i:'pin',tx:'世田谷区 経堂'},{i:'cat',tx:'猫・ソラ＆ムギ・2匹（去勢済み）'},{i:'coin',tx:'月10,000円'},{i:'rep',tx:'長期歓迎・3ヶ月〜'}],reacts:[{l:'✋ 興味あります',n:2,c:'grn'},{l:'❓ 詳細聞きたい',n:1}],apps:['nakamura_yuki','kobayashi_ryo']},
+        replies:[{uid:'nakamura_yuki',txt:'猫2匹の定期、得意です！長期もOKです'},{uid:'kobayashi_ryo',txt:'猫専門でやってます。去勢済みなら安心ですね、ぜひ詳しく聞かせてください'}]},
+    ]},
+  渋谷:{desc:'渋谷区の依頼・受発注',online:'8人',type:'board',adm:'<b>#渋谷エリア</b> へようこそ！🐾　渋谷区・代々木・恵比寿エリアの依頼板です。',
+    posts:[
+      {uid:'kato_noboru',title:'毎朝の代々木公園散歩をお願いしたいです（ゴールデンレトリバー）',body:'代々木公園まで徒歩2分です。朝7時スタートで1周だけです🌳',
+        petData:{emoji:'🦮',name:'ハク',owner:'加藤 昇',breed:'ゴールデンレトリバー',age:'2歳・オス',weight:'約30kg',color:'クリーム・ゴールド',neutered:'去勢済み（2024年）',chip:'登録済み',vaccine:'混合ワクチン接種済み（2025/4）',filaria:'月1回投薬中',allergy:'なし',vet:'代々木ペットクリニック',food:'大型犬用ドライフード（ヒルズ）',foodAmt:'朝夕各250g・1日2回',walk:'1日2回・各30〜40分',toy:'フェッチボール・フリスビー',care:['散歩後は4本足を拭く','水は大きなボウルに常備','帰宅後はハーネスを外す'],note:'非常に温厚で子どもや他の犬にも友好的です。引っ張り癖が少しあるので、ハーネスの使用を推奨します。代々木公園の芝生エリアが大好きです。',history:[{date:'5/14',note:'朝散歩。公園でボール遊び。元気満点。'},{date:'5/13',note:'朝散歩。他の犬とフレンドリーに挨拶。'},{date:'5/12',note:'雨のため短めのコース。問題なし。'}]},
+        emb:{type:'spot',title:'📅 毎朝 7:00〜8:00',rows:[{i:'pin',tx:'渋谷区 代々木（公園まで徒歩2分）'},{i:'dog',tx:'ゴールデンレトリバー・ハク・2歳・オス'},{i:'coin',tx:'1,500円 / 回'}],reacts:[{l:'✋ 行けます！',n:2,c:'grn'},{l:'❓ 詳細聞きたい',n:0}],apps:['saito_ami','ito_misaki'],closed:true},
+        replies:[{uid:'saito_ami',txt:'代々木公園なら毎朝行けます！大型犬の散歩も得意です'},{uid:'saito_ami',txt:'朝7時スタートも問題ないです'},{uid:'kato_noboru',txt:'@斉藤 亜美 さんにお願いしようと思います',solved:true}]},
+      {uid:'hayashi_maki',title:'【緊急】今日17〜19時 チワワのごはんと見守りをお願いしたいです',body:'会社で急なトラブルが入ってしまいました…。ごはんと見守りだけでOKです。',
+        petData:{emoji:'🐕',name:'プリン',owner:'林 真希',breed:'チワワ（ロングコート）',age:'5歳・メス',weight:'約2.1kg',color:'クリーム',neutered:'避妊済み（2022年）',chip:'登録済み',vaccine:'混合ワクチン接種済み（2024/11）',filaria:'不要（完全室内飼い）',allergy:'なし',vet:'恵比寿どうぶつ病院',food:'小型犬用ドライフード（ロイヤルカナン チワワ専用）',foodAmt:'朝夕各30g・1日2回',walk:'1日1〜2回・各15〜20分',toy:'小さなぬいぐるみ',care:['ごはんは棚の上のピンクの器に','水は毎回新鮮なものに交換','一人は苦手なのでテレビをつけておく'],note:'少し怖がりで初対面では震えることがありますが、おやつを見せると慣れてきます。大きな音が苦手です。',history:[{date:'5/9',note:'ごはん＋見守り対応。最初は隠れていたが30分後には膝の上に来た。'},{date:'4/11',note:'緊急対応。無事対応完了。元気でした。'}]},
+        emb:{type:'urgent',title:'🚨 今日 17:00〜19:00',rows:[{i:'pin',u:true,tx:'渋谷区 恵比寿（駅徒歩3分）'},{i:'dog',tx:'チワワ・プリン・5歳・メス'},{i:'coin',tx:'3,000円（緊急手当込）'}],reacts:[{l:'✋ 行けます！',n:1,c:'grn'},{l:'❓ 詳細聞きたい',n:1}],apps:['saito_ami']},
+        replies:[{uid:'saito_ami',txt:'恵比寿なら行けます！チワワちゃん可愛いですね🥰'},{uid:'nakamura_yuki',txt:'私も今日夕方空いてます！ごはんの量など決まってますか？'},{uid:'hayashi_maki',txt:'ドライフード30gです。器は棚の上に置いてあります！'}]},
+    ]},
+  目黒:{desc:'目黒区の依頼・受発注',online:'5人',type:'board',adm:'<b>#目黒エリア</b> へようこそ！🐾　目黒区・学芸大学・中目黒エリアの依頼板です。',
+    posts:[
+      {uid:'kato_noboru',title:'中目黒でラブラドール（シニア11歳）の定期サポーターを探しています',body:'足腰が弱くなってきていて無理させたくないんです。シニア犬の対応経験がある方を希望します🐾',
+        petData:{emoji:'🦮',name:'クロ',owner:'加藤 昇',breed:'ラブラドールレトリバー（ブラック）',age:'11歳・オス・シニア',weight:'約28kg（最近やや減少）',color:'ブラック',neutered:'去勢済み（2016年）',chip:'登録済み',vaccine:'混合ワクチン接種済み（2025/3）',filaria:'月1回投薬中',allergy:'なし（ただし脂肪分の高いフードで消化不良になることあり）',vet:'中目黒どうぶつ病院（定期的に通院中）',food:'シニア犬用ドライフード（ヒルズ サイエンスダイエット シニア）',foodAmt:'朝夕各200g・1日2回（獣医師指導のもと調整中）',walk:'1日2回・各15〜20分（短め推奨）',toy:'もうあまり遊ばない・撫でてもらうのが好き',med:'関節サプリ（グルコサミン）を朝食に混ぜる',care:['滑りやすい床は避ける・マットを敷く','散歩は急がずゆっくりペースで','前足に負担のかかる動作は避ける','異変があればすぐ連絡を'],note:'穏やかで人が大好きなシニア犬です。足腰が弱くなってきており、段差の昇り降りには補助が必要な場合があります。痛みを表に出さない性格なので、疲れサインを見逃さないようにしてください。',history:[{date:'5/6',note:'定期訪問。散歩は中目黒川沿い15分。よく食べた。'},{date:'4/22',note:'少し元気なさそうだったが食欲は問題なし。翌日獣医師確認済み。'},{date:'4/8',note:'定期訪問。関節サプリ摂取確認。'}]},
+        emb:{type:'regular',title:'📋 週2回（火・金）11:00〜13:00',rows:[{i:'pin',tx:'目黒区 中目黒（目黒川沿い）'},{i:'dog',tx:'ラブラドール・クロ・11歳・シニア'},{i:'coin',tx:'月16,000円（週2回）'},{i:'rep',tx:'長期希望・シニア犬経験者優遇'}],reacts:[{l:'✋ 興味あります',n:1,c:'grn'},{l:'❓ 詳細聞きたい',n:2}],apps:['kobayashi_ryo']},
+        replies:[{uid:'kobayashi_ryo',txt:'シニア犬の対応経験あります。ラブラドール大好きです！'},{uid:'ito_misaki',txt:'シニア犬専門でやってました。関節ケアの知識もあります'},{uid:'kobayashi_ryo',txt:'ゆっくり短めの散歩に変えるだけで全然違いますよ'},{uid:'ito_misaki',txt:'マッサージも少しできるので、お役に立てると思います'}]},
+    ]},
+  緊急:{desc:'今すぐ対応が必要な緊急依頼',online:'18人',type:'board',adm:'<b>#緊急ヘルプ</b> へようこそ！🚨　緊急依頼専用チャンネルです。緊急手当が自動加算されます。',
+    posts:[
+      {uid:'yamamoto_hanako',title:'【超緊急】今日14〜16時 世田谷区でトイプードルの対応できる方！',body:'今日の午後に急に対応が必要になりました！すぐ連絡ください🙏',
+        petData:{emoji:'🐩',name:'モモ',owner:'山本 花子',breed:'トイプードル',age:'3歳・オス',weight:'約3.2kg',color:'アプリコット',neutered:'去勢済み',chip:'登録済み',vaccine:'接種済み（2025/1）',filaria:'月1回投薬中',allergy:'チキン系フードで軟便',vet:'下北沢ペットクリニック',food:'ウェット＋ドライミックス',foodAmt:'1日2回・各60g',walk:'1日2回・各20分',toy:'ぬいぐるみ',med:'フィラリア薬「ハートガード」食後1錠',care:['食後すぐに薬を与える','トイレは玄関マット付近','水は新鮮なものを常備'],note:'人懐っこい性格。食事中は触らないようにしてください。',history:[{date:'5/10',note:'投薬・散歩・ごはん。問題なし。'},{date:'4/26',note:'緊急対応。元気でした。'}]},
+        emb:{type:'urgent',title:'🚨 今日 14:00〜16:00',rows:[{i:'pin',u:true,tx:'世田谷区 三軒茶屋'},{i:'dog',tx:'トイプードル・3歳'},{i:'coin',tx:'4,000円（超緊急）'}],reacts:[{l:'✋ 行けます！',n:2,c:'grn'},{l:'❓ 詳細聞きたい',n:0}],apps:['ito_misaki','tanaka_sho'],closed:true},
+        replies:[{uid:'ito_misaki',txt:'行けます！今すぐ準備できます'},{uid:'tanaka_sho',txt:'私も行けます！'},{uid:'yamamoto_hanako',txt:'@伊藤 美咲 さんにお願いします！ありがとうございます',solved:true}]},
+      {uid:'hayashi_maki',title:'今夜20〜22時 渋谷区恵比寿 チワワのお世話お願いできますか',body:'会社で急なトラブルが😭 ごはんだけでも対応していただけると助かります。',
+        petData:{emoji:'🐕',name:'プリン',owner:'林 真希',breed:'チワワ（ロングコート）',age:'5歳・メス',weight:'約2.1kg',color:'クリーム',neutered:'避妊済み',chip:'登録済み',vaccine:'接種済み（2024/11）',filaria:'室内飼いのため不要',allergy:'なし',vet:'恵比寿どうぶつ病院',food:'小型犬用ドライフード（ロイヤルカナン チワワ）',foodAmt:'朝夕各30g',walk:'1日1回・15〜20分',toy:'小さなぬいぐるみ',care:['ごはんはピンクの器に','水は毎回新鮮に','テレビをつけておく（一人が苦手）'],note:'怖がりですがおやつで慣れます。大きな音が苦手。',history:[{date:'5/9',note:'ごはん＋見守り。30分後には膝の上に来た。'},{date:'4/11',note:'緊急対応。無事完了。'}]},
+        emb:{type:'urgent',title:'🚨 今夜 20:00〜22:00',rows:[{i:'pin',u:true,tx:'渋谷区 恵比寿'},{i:'dog',tx:'チワワ・5歳'},{i:'coin',tx:'3,500円（緊急手当込）'}],reacts:[{l:'✋ 行けます！',n:1,c:'grn'},{l:'❓ 詳細聞きたい',n:1}],apps:['saito_ami']},
+        replies:[{uid:'saito_ami',txt:'今夜行けます！恵比寿ならすぐ行けます'},{uid:'nakamura_yuki',txt:'チワワちゃん、ごはんはどのくらいですか？'}]},
+    ]},
+  雑談:{desc:'シッター同士の情報交換',online:'22人',type:'chat',msgs:[
+    {uid:'ito_misaki',txt:'今日3件目の依頼終わりました〜！ハクくん（ゴールデン）が毎回ドアまで迎えに来てくれるのがたまらない🐕',t:'09:12'},
+    {uid:'tanaka_sho',txt:'わかります笑 うちも先週から担当してる猫ちゃんが徐々に懐いてきてうれしい',t:'09:14'},
+    {uid:'kobayashi_ryo',txt:'シニア犬の依頼が最近増えてきた気がしますね。@中村 雪 さんはどうですか？',t:'09:15'},
+    {uid:'nakamura_yuki',txt:'確かに！散歩のペースを犬に合わせることと帰ったら足を拭くことを意識してます',t:'09:16'},
+    {uid:'saito_ami',txt:'私はなるべく写真付きで報告するようにしてます。リピートにつながってる気がして',t:'09:19'},
+    {uid:'kobayashi_ryo',txt:'来月から料金改定しようか悩んでいます。@伊藤 美咲 さんどうやって決めましたか？',t:'09:25'},
+    {uid:'ito_misaki',txt:'エリアの相場を調べて、実績と資格でちょっと上乗せした感じです。思ったよりすんなり受け入れてもらえましたよ',t:'09:27'},
+  ]},
+  相談:{desc:'ペットに関する疑問・相談',online:'9人',type:'chat',msgs:[
+    {uid:'suzuki_ichiro',txt:'相談なんですが、担当してるトイプードルが最近ごはんをあまり食べなくなりました。散歩中は元気なんですが…',t:'10:00'},
+    {uid:'ito_misaki',txt:'年齢はいくつですか？シニア期に入ると食欲が変わることがよくあります',t:'10:02'},
+    {uid:'suzuki_ichiro',txt:'8歳です。シニアに入ったくらいですかね',t:'10:03'},
+    {uid:'kobayashi_ryo',txt:'8歳だとシニア期ですね。ウェットフードに変えるだけで食いつきが全然違うことがありますよ',t:'10:05'},
+    {uid:'saito_ami',txt:'食器の高さを変えるのもおすすめです。首への負担が減って食べやすくなります',t:'10:07'},
+    {uid:'ito_misaki',txt:'体重が急に減っていたり水をよく飲む場合は @鈴木 一郎 さん、一度獣医さんに相談してみてください',t:'10:08'},
+    {uid:'suzuki_ichiro',txt:'ありがとうございます！まずウェットフードを試してみます',t:'10:10'},
+  ]},
+};
+
+let curCh='世田谷',curUid=null,dmMsgs=[];
+
+function buildFeed(name){
+  feedEl.innerHTML='';
+  const ch=CH[name];if(!ch)return;
+  const banner=document.createElement('div');
+  banner.className='admin-banner';
+  banner.innerHTML=ch.adm;
+  feedEl.appendChild(banner);
+  if(ch.type==='board')(ch.posts||[]).forEach(p=>feedEl.appendChild(mkPost(p)));
+  else(ch.msgs||[]).forEach(m=>feedEl.appendChild(mkChat(m)));
+  feedEl.scrollTop=feedEl.scrollHeight;
+}
+
+function mkPost(p,animate){
+  const el=document.createElement('div');
+  const solved=p.emb&&p.emb.closed;
+  el.className='post-card'+(solved?' solved':'')+(animate?' new':'');
+  const u=U[p.uid]||{e:'❓',n:p.uid,r:'sitter'};
+  const isOwner=u.r==='owner';
+  let attachHtml='';
+  if(p.emb){
+    const e=p.emb;
+    const rows=e.rows.map(r=>`<div class="attach-row">${ic(r.u?'pin_r':r.i)}<span>${r.tx}</span></div>`).join('');
+    const reacts=e.reacts.map(r=>`<div class="react ${r.c||''}" onclick="doReact(this)">${r.l} <span>${r.n}</span></div>`).join('');
+    const apps=e.apps&&e.apps.length?`<div style="margin-top:6px;"><div class="app-label">👆 応募者をクリックしてプロフィールを確認</div><div class="app-chips">${e.apps.map(uid=>{const u2=U[uid]||{e:'❓',n:uid};return`<div class="app-chip" onclick="openProf('${uid}')">${u2.e} ${u2.n}</div>`;}).join('')}</div></div>`:'';
+    const closed=e.closed?`<div style="font-size:11px;color:#aaa;margin-top:6px;">🔒 解決済みの依頼です</div>`:'';
+    const karteJson=p.petData?JSON.stringify(p.petData).replace(/'/g,"&apos;"):'{}';
+    attachHtml=`<div class="attach"><div class="attach-stripe ${e.type}${e.closed?' closed':''}"></div><div class="attach-body"><div class="attach-title">${e.title}</div><div class="attach-rows">${rows}</div><a class="attach-detail-link" onclick="openDetail(this)" data-karte='${karteJson}'>🐾 ペットカルテを見る</a><div class="react-row">${reacts}</div>${apps}${closed}</div></div>`;
+  }
+  const replies=p.replies||[];
+  let threadHtml='';
+  if(replies.length>0){
+    const tid='t'+Math.random().toString(36).slice(2);
+    const uniq=[...new Set(replies.map(r=>r.uid))].slice(0,3);
+    const avs=uniq.map(uid=>`<div class="rt-av">${(U[uid]||{e:'❓'}).e}</div>`).join('');
+    const rows=replies.map(r=>{const u2=U[r.uid]||{e:'❓',n:r.uid};const sh=r.solved?`<span class="rp-solved">✅ 解決済み</span>`:'';return`<div class="rp-msg"><div class="rp-av">${u2.e}</div><div><div class="rp-meta"><span class="rp-name">${u2.n}</span><span class="rp-time">${nw()}</span></div><div class="rp-txt">${mf(r.txt)}${sh}</div></div></div>`;}).join('');
+    threadHtml=`<div class="reply-toggle" onclick="toggleThread('${tid}')"><div class="rt-avs">${avs}</div><span class="rt-label">${replies.length}件の返信</span><span class="rt-last">最終返信：${(U[replies[replies.length-1].uid]||{n:''}).n}</span></div><div class="reply-thread" id="${tid}">${rows}<div class="reply-input-row"><input class="ri-in" placeholder="返信する…" onkeydown="if(event.key==='Enter')addReply(this)"><button class="ri-btn" onclick="addReply(this.previousElementSibling)">返信</button></div></div>`;
+  } else {
+    threadHtml=`<div style="padding:6px 16px 10px 62px;"><span style="font-size:12px;color:#aaa;cursor:pointer;" onclick="openReplyBox(this)">↩ 返信する</span></div>`;
+  }
+  el.innerHTML=`
+    <div class="pc-hd">
+      <div class="pc-av">${u.e}</div>
+      <div>
+        <span class="${isOwner?'pc-name owner':'pc-name'}">${u.n}</span>
+        <span class="pc-time">${nw()}</span>
+        ${solved?'<span class="pc-solved-badge">✅ 解決済み</span>':''}
+      </div>
+    </div>
+    <div class="pc-title">${p.title||''}</div>
+    <div class="pc-body">${mf(p.body||'')}</div>
+    ${attachHtml}
+    ${threadHtml}
+  `;
+  return el;
+}
+
+function mkChat(m,animate){
+  const el=document.createElement('div');
+  el.className='chat-msg'+(animate?' new':'');
+  const u=U[m.uid]||{e:'❓',n:m.uid};
+  el.innerHTML=`<div class="chat-av">${u.e}</div><div><div class="chat-name">${u.n}<span class="chat-time">${m.t||nw()}</span></div><div class="chat-txt">${mf(m.txt)}</div></div>`;
+  return el;
+}
+
+function toggleThread(id){document.getElementById(id)?.classList.toggle('open');}
+
+function openReplyBox(btn){
+  const div=document.createElement('div');div.className='reply-thread open';
+  div.innerHTML=`<div class="reply-input-row"><input class="ri-in" placeholder="返信する…" onkeydown="if(event.key==='Enter')addReply(this)"><button class="ri-btn" onclick="addReply(this.previousElementSibling)">返信</button></div>`;
+  btn.closest('div').replaceWith(div);
+}
+
+function addReply(inp){
+  const txt=inp.value.trim();if(!txt)return;
+  const u=U['yamamoto_hanako'];
+  const row=document.createElement('div');row.className='rp-msg new';
+  row.innerHTML=`<div class="rp-av">${u.e}</div><div><div class="rp-meta"><span class="rp-name">${u.n}</span><span class="rp-time">${nw()}</span></div><div class="rp-txt">${mf(txt)}</div></div>`;
+  inp.closest('.reply-thread').insertBefore(row,inp.closest('.reply-input-row'));
+  inp.value='';
+  const tog=inp.closest('.reply-thread').previousElementSibling;
+  if(tog&&tog.classList.contains('reply-toggle')){
+    const lbl=tog.querySelector('.rt-label');lbl.textContent=(parseInt(lbl.textContent)||0)+1+'件の返信';
+    tog.querySelector('.rt-last').textContent='最終返信：'+u.n;
+  }
+}
+
+function doReact(el){el.classList.toggle('on');const s=el.querySelector('span');let n=parseInt(s.textContent)||0;s.textContent=el.classList.contains('on')?n+1:Math.max(0,n-1);}
+
+// KARTE MODAL
+function openDetail(link){
+  const d=JSON.parse(link.dataset.karte||'{}');
+  const bg=document.getElementById('karte-modal-bg');
+  const modal=document.getElementById('karte-modal-inner');
+  const alertHtml=d.med?`<div class="km-alert"><span style="font-size:16px;flex-shrink:0;">⚠️</span><div><strong>投薬あり：</strong>${d.med}</div></div>`:'';
+  const careItems=(d.care||[]).map(c=>`<div class="km-care-item"><div class="km-check" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'✓':''"></div><span>${c}</span></div>`).join('');
+  const histHtml=(d.history||[]).map(h=>`<div class="km-hist-item"><div class="km-hist-date">${h.date}</div><div class="km-hist-body">${h.note}</div></div>`).join('');
+  modal.innerHTML=`
+    <div class="km-hd">
+      <div class="km-av">${d.emoji||'🐾'}</div>
+      <div><div class="km-name">${d.name||'ペット名未設定'}</div><div class="km-owner">${d.owner||''} さんのペット</div></div>
+      <button class="km-x" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="km-body">
+      ${alertHtml}
+      <div class="km-sec"><div class="km-sec-title">基本情報</div><div class="km-grid">
+        <div class="km-field"><div class="km-field-lbl">種類・品種</div><div class="km-field-val">${d.breed||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">年齢・性別</div><div class="km-field-val">${d.age||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">体重</div><div class="km-field-val">${d.weight||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">毛色・特徴</div><div class="km-field-val">${d.color||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">去勢・避妊</div><div class="km-field-val">${d.neutered||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">マイクロチップ</div><div class="km-field-val">${d.chip||'—'}</div></div>
+      </div></div>
+      <div class="km-sec"><div class="km-sec-title">健康・医療情報</div><div class="km-grid">
+        <div class="km-field"><div class="km-field-lbl">ワクチン</div><div class="km-field-val">${d.vaccine||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">フィラリア予防</div><div class="km-field-val">${d.filaria||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">アレルギー</div><div class="km-field-val">${d.allergy||'なし'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">かかりつけ病院</div><div class="km-field-val">${d.vet||'—'}</div></div>
+      </div></div>
+      <div class="km-sec"><div class="km-sec-title">食事・生活</div><div class="km-grid">
+        <div class="km-field"><div class="km-field-lbl">フード種類</div><div class="km-field-val">${d.food||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">給餌量・回数</div><div class="km-field-val">${d.foodAmt||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">散歩の頻度</div><div class="km-field-val">${d.walk||'—'}</div></div>
+        <div class="km-field"><div class="km-field-lbl">好きなおもちゃ</div><div class="km-field-val">${d.toy||'—'}</div></div>
+      </div></div>
+      ${careItems?`<div class="km-sec"><div class="km-sec-title">お世話チェックリスト</div><div class="km-care">${careItems}</div></div>`:''}
+      <div class="km-sec"><div class="km-sec-title">性格・特記事項</div><div class="km-note">${d.note||'特記事項なし'}</div></div>
+      ${histHtml?`<div class="km-sec"><div class="km-sec-title">対応履歴</div><div class="km-hist">${histHtml}</div></div>`:''}
+    </div>`;
+  bg.classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeDetail(){
+  document.getElementById('karte-modal-bg').classList.add('hidden');
+  document.body.style.overflow='';
+}
+
+function go(name,elBtn){
+  document.querySelectorAll('.sb-ch').forEach(c=>c.classList.remove('on'));elBtn.classList.add('on');
+  const b=elBtn.querySelector('.sb-badge');if(b)b.remove();
+  curCh=name;const ch=CH[name];
+  document.getElementById('ch-name').textContent=name+(name==='雑談'||name==='相談'?'':'エリア');
+  document.getElementById('ch-desc').textContent=ch?ch.desc:'';
+  document.getElementById('online-ct').textContent=(ch?ch.online:'?')+'オンライン';
+  document.getElementById('qrow').innerHTML=(ch&&ch.type==='chat')?'':
+    `<button class="qbtn urgent" onclick="openModal('urgent')">🚨 緊急依頼を出す</button><button class="qbtn spot" onclick="openModal('spot')">📅 スポット依頼を出す</button>`;
+  closeRP();buildFeed(name);
+}
+
+let mType='urgent';
+function openModal(type){
+  mType=type;document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mtitle').textContent=type==='urgent'?'🚨 緊急依頼を出す':'📅 スポット依頼を出す';
+  document.getElementById('msubmit').className='btn-post '+type;
+  ['f-title','f-date','f-price','f-place','f-pet','f-task','f-msg'].forEach(id=>document.getElementById(id).value='');
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
+function submitPost(){
+  const title=document.getElementById('f-title').value||'依頼を投稿しました';
+  const date=document.getElementById('f-date').value||'未定';
+  const price=document.getElementById('f-price').value||'応相談';
+  const place=document.getElementById('f-place').value||curCh+'区内';
+  const pet=document.getElementById('f-pet').value||'ペット';
+  const task=document.getElementById('f-task').value||'詳細未記入';
+  const msg=document.getElementById('f-msg').value||'よろしくお願いします🙏';
+  closeModal();
+  const isU=mType==='urgent';
+  feedEl.appendChild(mkPost({uid:'yamamoto_hanako',title,body:msg,emb:{type:mType,title:isU?`🚨 ${date}`:`📅 ${date}`,rows:[{i:'pin',u:isU,tx:place},{i:'dog',tx:pet},{i:'coin',tx:price},{i:'info',tx:task}],reacts:[{l:'✋ 行けます！',n:0,c:'grn'},{l:'❓ 詳細聞きたい',n:0}],apps:[]},replies:[]},true));
+  feedEl.scrollTop=feedEl.scrollHeight;
+}
+
+// RIGHT PANEL — hidden/mobile-overlayをCSSの!importantなしで制御
+function showRP(){
+  rpEl.classList.remove('hidden');
+  if(isMobile()){
+    rpEl.classList.add('mobile-overlay');
+    document.body.style.overflow='hidden';
+  }
+}
+function openProf(uid){
+  curUid=uid;const s=S[uid];const u=U[uid];if(!u)return;
+  showRP();
+  document.getElementById('rp-title').textContent=u.n;
+  document.getElementById('pview').style.display='block';
+  document.getElementById('dmview').style.display='none';
+  if(!s){document.getElementById('pview').innerHTML=`<div style="color:#aaa;padding:20px;text-align:center;">プロフィール情報がありません</div>`;document.getElementById('rp-btns').innerHTML='';return;}
+  const st=n=>'★'.repeat(Math.floor(n))+'☆'.repeat(5-Math.floor(n));
+  document.getElementById('pview').innerHTML=`
+    <div class="ph"><div class="ph-av">${u.e}</div><div class="ph-name">${u.n}</div><div class="ph-handle">@${u.h}</div><div class="ph-online">● オンライン</div><div class="ph-stars"><span style="color:#f0a500;">${st(s.rat)}</span> ${s.rat} <span style="color:#aaa;font-size:11px;">(${s.cnt}件)</span></div></div>
+    <div class="srow"><div class="sbox"><div class="sv">${s.done}</div><div class="sl">完了件数</div></div><div class="sbox"><div class="sv">${s.rep}%</div><div class="sl">リピート率</div></div><div class="sbox"><div class="sv">${s.rat}</div><div class="sl">平均評価</div></div></div>
+    <div class="psec">認証・資格</div><div class="vrow">${s.ver.map(v=>`<div class="vbadge">${ic('chk')}${v}</div>`).join('')}</div>
+    <div class="psec">対応スキル</div><div class="ptags">${s.skills.map(t=>`<span class="ptag">${t}</span>`).join('')}</div>
+    <div class="psec">対応エリア</div><div class="ptags">${s.area.split('・').map(a=>`<span class="ptag area">${a}</span>`).join('')}</div>
+    <div class="psec">レビュー</div>${s.rvs.map(r=>`<div class="rv"><div class="rv-stars">${st(r.s)}</div><div class="rv-txt">${r.t}</div><div class="rv-from">${r.f}</div></div>`).join('')}
+  `;
+  document.getElementById('rp-btns').innerHTML=`
+    <button class="btn-dm" onclick="switchDM()">💬 メッセージを送る</button>
+    <button class="btn-line" onclick="goLine('${uid}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2C6.48 2 2 5.92 2 10.77c0 2.9 1.54 5.47 3.92 7.14-.17.6-.55 2.18-.63 2.52-.1.42.15.42.32.3.13-.09 2.1-1.43 2.95-2.01.47.07.95.1 1.44.1 5.52 0 10-3.92 10-8.77C22 5.92 17.52 2 12 2z"/></svg> LINEで連絡する</button>
+  `;
+}
+function switchDM(){
+  const u=U[curUid];if(!u)return;
+  document.getElementById('rp-title').textContent=u.n+' とのDM';
+  document.getElementById('pview').style.display='none';
+  const dv=document.getElementById('dmview');dv.style.display='flex';dv.style.flexDirection='column';dv.style.flex='1';dv.style.overflow='hidden';
+  if(dmMsgs.length===0)dmMsgs=[{mine:false,uid:curUid,txt:'はじめまして！依頼の件、詳しく教えてもらえますか？',t:nw()}];
+  renderDM();
+  document.getElementById('rp-btns').innerHTML=`
+    <button class="btn-back" onclick="openProf('${curUid}')">← プロフィールに戻る</button>
+    <button class="btn-line" onclick="goLine('${curUid}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M12 2C6.48 2 2 5.92 2 10.77c0 2.9 1.54 5.47 3.92 7.14-.17.6-.55 2.18-.63 2.52-.1.42.15.42.32.3.13-.09 2.1-1.43 2.95-2.01.47.07.95.1 1.44.1 5.52 0 10-3.92 10-8.77C22 5.92 17.52 2 12 2z"/></svg> LINEに移動して続ける</button>
+  `;
+  setTimeout(()=>{const df=document.getElementById('dmfeed');df.scrollTop=df.scrollHeight;},50);
+}
+function renderDM(){
+  const df=document.getElementById('dmfeed');df.innerHTML='';
+  dmMsgs.forEach(m=>{const wrap=document.createElement('div');wrap.className='bwrap'+(m.mine?' mine':'');const u=U[m.uid]||{e:'❓'};wrap.innerHTML=m.mine?`<div class="bubble">${m.txt}<div class="bt">${m.t}</div></div>`:`<div class="bav">${u.e}</div><div><div class="bubble">${m.txt}<div class="bt">${m.t}</div></div></div>`;df.appendChild(wrap);});
+}
+function sendDM(){
+  const inp=document.getElementById('dmin');const txt=inp.value.trim();if(!txt)return;
+  dmMsgs.push({mine:true,uid:'yamamoto_hanako',txt,t:nw()});inp.value='';renderDM();
+  const df=document.getElementById('dmfeed');df.scrollTop=df.scrollHeight;
+  const a=['ありがとうございます！詳しく教えてください🐾','投薬の件、対応できます。薬の種類を教えてください','明日の時間にお伺いします。よろしくお願いします！'];
+  setTimeout(()=>{dmMsgs.push({mine:false,uid:curUid,txt:a[Math.floor(Math.random()*a.length)],t:nw()});renderDM();df.scrollTop=df.scrollHeight;},1100);
+}
+function goLine(uid){const u=U[uid]||{n:uid};alert(u.n+'さんのLINEに移動します（本番はLINE URLスキームで起動）');}
+function closeRP(){
+  rpEl.classList.add('hidden');
+  rpEl.classList.remove('mobile-overlay');
+  document.body.style.overflow='';
+  dmMsgs=[];
+}
+
+buildFeed('世田谷');
+</script>
+</body>
+</html>
